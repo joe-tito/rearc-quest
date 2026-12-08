@@ -4,7 +4,7 @@ module "ecr" {
 
   repository_name = var.project_name
 
-  # Git SHA tags are immutable; only `latest` moves, since the Lambda tracks it
+  # Git SHA tags are immutable; only `latest` moves, since the ECS service tracks it
   repository_image_tag_mutability = "IMMUTABLE_WITH_EXCLUSION"
   repository_image_tag_mutability_exclusion_filter = [
     {
@@ -14,11 +14,6 @@ module "ecr" {
   ]
   repository_image_scan_on_push = true
   repository_force_delete       = true
-
-  # Pattern instead of the function ARN so the Lambda can reference this repository without a cycle
-  repository_lambda_read_access_arns = [
-    "arn:aws:lambda:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:function:${var.project_name}-*",
-  ]
 
   repository_lifecycle_policy = jsonencode({
     rules = [

@@ -1,33 +1,87 @@
-module "lambda_function" {
-  source  = "terraform-aws-modules/lambda/aws"
-  version = "~> 8.13"
+module "ecs_cluster" {
+  source  = "terraform-aws-modules/ecs/aws//modules/cluster"
+  version = "~> 7.8"
 
-  function_name = "${var.project_name}-lambda"
-  description   = "${var.project_name} lambda function"
-  architectures = ["x86_64"]
-  memory_size   = 512
-  timeout       = 30
-
-  # Image is built and pushed by .github/workflows/deploy.yml, which also redeploys this same tag;
-  # the image must exist in ECR before this function can be created
-  create_package = false
-  package_type   = "Image"
-  image_uri      = "${module.ecr.repository_url}:latest"
-
-  vpc_subnet_ids         = module.vpc.private_subnets
-  vpc_security_group_ids = [aws_security_group.lambda.id]
-  attach_network_policy  = true
+  name = var.project_name
 }
 
-resource "aws_security_group" "lambda" {
-  name        = "${var.project_name}-lambda"
-  description = "${var.project_name} lambda function"
-  vpc_id      = module.vpc.vpc_id
-}
+module "ecs_service" {
+  source  = "terraform-aws-modules/ecs/aws//modules/service"
+  version = "~> 7.8"
 
-resource "aws_vpc_security_group_egress_rule" "lambda_all" {
-  security_group_id = aws_security_group.lambda.id
-  description       = "Outbound access via NAT gateway"
-  ip_protocol       = "-1"
-  cidr_ipv4         = "0.0.0.0/0"
+  name        = var.project_name
+  cluster_arn = module.ecs_cluster.arn
+
+  cpu                = 256
+  memory             = 512
+  desired_count      = 2
+  enable_autoscaling = false
+
+  deployment_circuit_breaker = {
+    enable   = true
+    rollback = true
+  }
+
+  # The quest binaries need no AWS access, so the task gets no IAM role (only the execution role that pulls the image)
+  create_tasks_iam_role = false
+
+  container_definitions = {
+    app = {
+      # Built and pushed by .github/workflows/deploy.yml, which then forces a new deployment of this same tag
+      image     = "${module.ecr.repository_url}:latest"
+      essential = true
+
+      user                   = "1000:1000"
+      readonlyRootFilesystem = true
+      linuxParameters = {
+        capabilities = {
+          drop = ["ALL"]
+        }
+      }
+
+      portMappings = [
+        {
+          name          = "http"
+          containerPort = 3000
+          protocol      = "tcp"
+        }
+      ]
+
+      environment = [
+        {
+          name  = "SECRET_WORD"
+          value = var.secret_word
+        }
+      ]
+    }
+  }
+
+  load_balancer = {
+    app = {
+      target_group_arn = module.alb.target_groups["app"].arn
+      container_name   = "app"
+      container_port   = 3000
+    }
+  }
+
+  subnet_ids = module.vpc.private_subnets
+
+  security_group_ingress_rules = {
+    alb = {
+      description                  = "App port from the load balancer only"
+      from_port                    = 3000
+      to_port                      = 3000
+      ip_protocol                  = "tcp"
+      referenced_security_group_id = module.alb.security_group_id
+    }
+  }
+  security_group_egress_rules = {
+    https = {
+      description = "ECR image pulls and CloudWatch Logs via the NAT gateway"
+      from_port   = 443
+      to_port     = 443
+      ip_protocol = "tcp"
+      cidr_ipv4   = "0.0.0.0/0"
+    }
+  }
 }

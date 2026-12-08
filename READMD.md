@@ -6,6 +6,7 @@
 
 ## Things I would do differently
 - Separate infrastructure into it's own git repo for isolation
+- Setup separate github oidc authentication instead of reusing one i already have setup
 
 
 

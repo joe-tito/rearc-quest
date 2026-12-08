@@ -63,19 +63,32 @@ module "alb" {
       certificate_arn = module.acm.acm_certificate_arn
 
       forward = {
-        target_group_key = "lambda"
+        target_group_key = "app"
       }
     }
   }
 
   target_groups = {
-    lambda = {
-      name                     = "${var.project_name}-lambda"
-      target_type              = "lambda"
-      target_id                = module.lambda_function.lambda_function_arn
-      attach_lambda_permission = true
+    app = {
+      name                 = "${var.project_name}-app"
+      protocol             = "HTTP"
+      port                 = 3000
+      target_type          = "ip"
+      deregistration_delay = 10
+
+      # ECS registers task IPs itself
+      create_attachment = false
+
+      health_check = {
+        enabled             = true
+        path                = "/"
+        matcher             = "200"
+        interval            = 15
+        timeout             = 5
+        healthy_threshold   = 2
+        unhealthy_threshold = 3
+      }
     }
   }
 }
-
 
