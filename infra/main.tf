@@ -14,7 +14,7 @@ module "ecs_service" {
 
   cpu                = 256
   memory             = 512
-  desired_count      = 2
+  desired_count      = 1
   enable_autoscaling = false
 
   deployment_circuit_breaker = {
