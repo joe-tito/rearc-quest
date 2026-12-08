@@ -5,23 +5,23 @@ module "zone" {
   name    = var.domain_name
   comment = "${var.project_name} public zone"
 
-  # records = {
-  #   apex = {
-  #     full_name = var.domain_name
-  #     type      = "A"
-  #     alias = {
-  #       name    = module.alb.dns_name
-  #       zone_id = module.alb.zone_id
-  #     }
-  #   }
-  #   www = {
-  #     type = "A"
-  #     alias = {
-  #       name    = module.alb.dns_name
-  #       zone_id = module.alb.zone_id
-  #     }
-  #   }
-  # }
+  records = {
+    apex = {
+      full_name = var.domain_name
+      type      = "A"
+      alias = {
+        name    = module.alb.dns_name
+        zone_id = module.alb.zone_id
+      }
+    }
+    www = {
+      type = "A"
+      alias = {
+        name    = module.alb.dns_name
+        zone_id = module.alb.zone_id
+      }
+    }
+  }
 }
 
 # Validation only completes once the registrar (GoDaddy) delegates to the zone's name servers

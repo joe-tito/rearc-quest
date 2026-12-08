@@ -13,69 +13,69 @@ module "vpc" {
   single_nat_gateway = true
 }
 
-# module "alb" {
-#   source  = "terraform-aws-modules/alb/aws"
-#   version = "~> 10.5"
+module "alb" {
+  source  = "terraform-aws-modules/alb/aws"
+  version = "~> 10.5"
 
-#   name    = "${var.project_name}-alb"
-#   vpc_id  = module.vpc.vpc_id
-#   subnets = module.vpc.public_subnets
+  name    = "${var.project_name}-alb"
+  vpc_id  = module.vpc.vpc_id
+  subnets = module.vpc.public_subnets
 
-#   enable_deletion_protection = false
+  enable_deletion_protection = false
 
-#   security_group_ingress_rules = {
-#     all_http = {
-#       from_port   = 80
-#       to_port     = 80
-#       ip_protocol = "tcp"
-#       description = "HTTP web traffic (redirected to HTTPS)"
-#       cidr_ipv4   = "0.0.0.0/0"
-#     }
-#     all_https = {
-#       from_port   = 443
-#       to_port     = 443
-#       ip_protocol = "tcp"
-#       description = "HTTPS web traffic"
-#       cidr_ipv4   = "0.0.0.0/0"
-#     }
-#   }
-#   security_group_egress_rules = {
-#     all = {
-#       ip_protocol = "-1"
-#       cidr_ipv4   = module.vpc.vpc_cidr_block
-#     }
-#   }
+  security_group_ingress_rules = {
+    all_http = {
+      from_port   = 80
+      to_port     = 80
+      ip_protocol = "tcp"
+      description = "HTTP web traffic (redirected to HTTPS)"
+      cidr_ipv4   = "0.0.0.0/0"
+    }
+    all_https = {
+      from_port   = 443
+      to_port     = 443
+      ip_protocol = "tcp"
+      description = "HTTPS web traffic"
+      cidr_ipv4   = "0.0.0.0/0"
+    }
+  }
+  security_group_egress_rules = {
+    all = {
+      ip_protocol = "-1"
+      cidr_ipv4   = module.vpc.vpc_cidr_block
+    }
+  }
 
-#   listeners = {
-#     http_https_redirect = {
-#       port     = 80
-#       protocol = "HTTP"
-#       redirect = {
-#         port        = "443"
-#         protocol    = "HTTPS"
-#         status_code = "HTTP_301"
-#       }
-#     }
-#     https = {
-#       port            = 443
-#       protocol        = "HTTPS"
-#       ssl_policy      = "ELBSecurityPolicy-TLS13-1-2-Res-2021-06"
-#       certificate_arn = module.acm.acm_certificate_arn
+  listeners = {
+    http_https_redirect = {
+      port     = 80
+      protocol = "HTTP"
+      redirect = {
+        port        = "443"
+        protocol    = "HTTPS"
+        status_code = "HTTP_301"
+      }
+    }
+    https = {
+      port            = 443
+      protocol        = "HTTPS"
+      ssl_policy      = "ELBSecurityPolicy-TLS13-1-2-Res-2021-06"
+      certificate_arn = module.acm.acm_certificate_arn
 
-#       forward = {
-#         target_group_key = "lambda"
-#       }
-#     }
-#   }
+      forward = {
+        target_group_key = "lambda"
+      }
+    }
+  }
 
-#   target_groups = {
-#     lambda = {
-#       name                     = "${var.project_name}-lambda"
-#       target_type              = "lambda"
-#       target_id                = module.lambda_function.lambda_function_arn
-#       attach_lambda_permission = true
-#     }
-#   }
-# }
+  target_groups = {
+    lambda = {
+      name                     = "${var.project_name}-lambda"
+      target_type              = "lambda"
+      target_id                = module.lambda_function.lambda_function_arn
+      attach_lambda_permission = true
+    }
+  }
+}
 
 
