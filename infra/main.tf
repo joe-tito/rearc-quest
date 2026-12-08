@@ -4,37 +4,15 @@ module "lambda_function" {
 
   function_name = "${var.project_name}-lambda"
   description   = "${var.project_name} lambda function"
-  runtime       = "nodejs26.x"
   architectures = ["x86_64"]
   memory_size   = 512
   timeout       = 30
 
-  # Lambda Web Adapter runs the unmodified Express app (src/000.js) behind the Lambda runtime
-  handler = "run.sh"
-  layers  = ["arn:aws:lambda:${data.aws_region.current.region}:753240598075:layer:LambdaAdapterLayerX86:30"]
-
-  environment_variables = {
-    AWS_LAMBDA_EXEC_WRAPPER          = "/opt/bootstrap"
-    AWS_LWA_PORT                     = "3000"
-    AWS_LWA_READINESS_CHECK_PROTOCOL = "tcp"
-  }
-
-  # Zip layout must mirror the Docker image: 000.js runs bin/00N relative to the working directory
-  source_path = [
-    {
-      path             = "${path.module}/.."
-      npm_requirements = true
-      patterns = [
-        "!.*",
-        "run\\.sh",
-        "package\\.json",
-        "src/.*",
-        "bin/.*",
-        "node_modules/.*",
-      ]
-    }
-  ]
-  trigger_on_package_timestamp = false
+  # Image is built and pushed by .github/workflows/deploy.yml, which also redeploys this same tag;
+  # the image must exist in ECR before this function can be created
+  create_package = false
+  package_type   = "Image"
+  image_uri      = "${module.ecr.repository_url}:latest"
 
   vpc_subnet_ids         = module.vpc.private_subnets
   vpc_security_group_ids = [aws_security_group.lambda.id]

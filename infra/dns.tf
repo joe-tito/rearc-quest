@@ -24,7 +24,6 @@ module "zone" {
   }
 }
 
-# Validation only completes once the registrar (GoDaddy) delegates to the zone's name servers
 module "acm" {
   source  = "terraform-aws-modules/acm/aws"
   version = "~> 6.3"
