@@ -1,0 +1,54 @@
+// Post-layout pass over dot's output, rendered afterwards with `neato -n2`.
+// dot stacks the Delivery group in the left column below Users, where it hangs past the bottom of the
+// AWS Cloud box, and no rank or weight hint moves it without reshuffling the VPC. This lays the group
+// out as a row under the AWS Cloud box instead, each node below the thing it points at.
+BEG_G {
+  graph_t aws = isSubg($G, "cluster_AWS Cloud");
+  graph_t del = isSubg($G, "cluster_Delivery (outside AWS)");
+  float a0, a1, a2, a3, d0, d1, d2, d3, g0, g1, g2, g3, x, y, lx, ly, top, left, right, bottom, dnsx, rolex;
+  node_t n, github, spacelift, godaddy;
+  edge_t e;
+
+  sscanf(aws.bb, "%f,%f,%f,%f", &a0, &a1, &a2, &a3);
+  sscanf(del.bb, "%f,%f,%f,%f", &d0, &d1, &d2, &d3);
+  sscanf($G.bb, "%f,%f,%f,%f", &g0, &g1, &g2, &g3);
+  for (n = fstnode(del); n; n = nxtnode_sg(del, n))
+    for (e = fstout(n); e; e = nxtout(e)) {
+      if (e.label == "OIDC assume role") { github = n; sscanf(e.head.pos, "%f,%f", &rolex, &y); }
+      if (e.label == "name servers") { godaddy = n; sscanf(e.head.pos, "%f,%f", &dnsx, &y); }
+      if (e.label == "terraform apply") { spacelift = n; }
+    }
+
+  // Nodes are drawn icon on top, label underneath; leave room above them for the group label
+  top = a1 - 56.0 - 36.0;
+  godaddy.pos = sprintf("%f,%f", dnsx, top - 36.0 * (float)godaddy.height);
+  github.pos = sprintf("%f,%f", rolex, top - 36.0 * (float)github.height);
+  spacelift.pos = sprintf("%f,%f", (dnsx + rolex) / 2.0, top - 36.0 * (float)spacelift.height);
+
+  left = dnsx - 36.0 * (float)godaddy.width - 24.0;
+  right = rolex + 36.0 * (float)github.width + 24.0;
+  bottom = top;
+  for (n = fstnode(del); n; n = nxtnode_sg(del, n)) {
+    sscanf(n.pos, "%f,%f", &x, &y);
+    if (y - 36.0 * (float)n.height - 16.0 < bottom) { bottom = y - 36.0 * (float)n.height - 16.0; }
+  }
+  sscanf(del.lp, "%f,%f", &lx, &ly);
+  del.bb = sprintf("%f,%f,%f,%f", left, bottom, right, a1 - 56.0);
+  del.lp = sprintf("%f,%f", left + (lx - d0), a1 - 56.0 - (d3 - ly));
+  if (bottom - 16.0 < g1) { $G.bb = sprintf("%f,%f,%f,%f", g0, bottom - 16.0, g2, g3); }
+
+  for (n = fstnode(del); n; n = nxtnode_sg(del, n))
+    for (e = fstout(n); e; e = nxtout(e))
+      if (e.label == "terraform apply") {
+        // Straight up to the AWS Cloud border: Terraform provisions everything inside it
+        sscanf(n.pos, "%f,%f", &x, &y);
+        y = y + 36.0 * (float)n.height;
+        e.pos = sprintf("e,%f,%f %f,%f %f,%f %f,%f %f,%f",
+          x, a1, x, y, x, y + (a1 - 10.0 - y) / 3.0, x, y + 2.0 * (a1 - 10.0 - y) / 3.0, x, a1 - 10.0);
+        e.lp = sprintf("%f,%f", x + 52.0, a1 - 28.0);
+      } else {
+        // Cleared so neato -n2 routes them again from the new positions
+        e.pos = "";
+        e.lp = "";
+      }
+}

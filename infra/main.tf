@@ -75,13 +75,21 @@ module "ecs_service" {
       referenced_security_group_id = module.alb.security_group_id
     }
   }
+  # No internet egress: HTTPS only to the VPC endpoints (ECR, CloudWatch Logs) and the S3 gateway (image layers)
   security_group_egress_rules = {
-    https = {
-      description = "ECR image pulls and CloudWatch Logs via the NAT gateway"
-      from_port   = 443
-      to_port     = 443
-      ip_protocol = "tcp"
-      cidr_ipv4   = "0.0.0.0/0"
+    vpc_endpoints = {
+      description                  = "ECR API, ECR registry and CloudWatch Logs interface endpoints"
+      from_port                    = 443
+      to_port                      = 443
+      ip_protocol                  = "tcp"
+      referenced_security_group_id = module.vpc_endpoints.security_group_id
+    }
+    s3 = {
+      description    = "ECR image layers via the S3 gateway endpoint"
+      from_port      = 443
+      to_port        = 443
+      ip_protocol    = "tcp"
+      prefix_list_id = module.vpc_endpoints.endpoints["s3"].prefix_list_id
     }
   }
 }
