@@ -56,6 +56,12 @@ Here are some of the larger prompts I gave Opus while building this project, for
 - Create a GitHub Action called deploy.yml. When new work is committed to main, this action should trigger. It should build the Docker image, connect to AWS and push the image to ECR, then use that image to deploy the ECS service.
 - Draw an AWS architecture diagram using standard AWS colors / icons and put it into an /images directory. Add this image to the README.md file under a heading called Architecture.
 
+### How AI helped
+- Read `000.js` to work out where the binaries had to live in the image, and analyzed the closed-source binaries to learn how the AWS and Docker checks detect their environment.
+- Wrote the first drafts of the Terraform, Dockerfile, and GitHub Actions workflow, which I then reviewed and adjusted.
+- Debugged deploy failures (OIDC trust policy, ECR permissions) from the error output.
+- Hardened the deployment to match the quest's guidance and drew the architecture diagram.
+
 ### What AI got wrong
 - It did not account for GitHub's newer format for repository IDs in OIDC tokens, so assuming the role failed until the trust policy was fixed.
 - The architecture diagram took several rounds of iterating to be accurate and look good
