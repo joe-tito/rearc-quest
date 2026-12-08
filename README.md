@@ -34,8 +34,8 @@ docker run --rm -p 3000:3000 -e SECRET_WORD=<word> rearc-quest
 - GoDaddy for the zoobl.com domain, instead of AWS-generated URLs
 
 ## Things I would do if I had more time
-- **Separate infrastructure repository**: Store the Terraform in its own repository, apart from the application code. This lets us separate permissions, control access, have independent release cycles, and keep application-only changes from triggering infrastructure runs (and vice versa).
-- **Separate AWS account**: This was deployed in an existing AWS account that holds side projects of mine. While I did separate the resources into a new VPC, ideally I would put it in a completely separate account.
+- **Separate infrastructure repository**: Store Terraform in its own repository, apart from the application code. This lets us separate permissions, control access, have independent release cycles, and keep application-only changes from triggering infrastructure runs (and vice versa).
+- **Separate AWS account**: This was deployed in an existing AWS account that holds side projects of mine. While I did separate the resources into a separate VPC, ideally I would put it in a different account.
 - **Additional GitHub Actions**: With more time, I would create additional GitHub Actions that run on pull requests to do things like:
   - Run `terraform fmt` to format the Terraform and commit the changes to the PR for consistency.
   - Run `terraform validate` to ensure that the Terraform is valid.
@@ -44,7 +44,7 @@ docker run --rm -p 3000:3000 -e SECRET_WORD=<word> rearc-quest
 - **Docker image**: Use a smaller, more stripped-down base image to reduce image size and deploy time.
 - **Deploy by SHA**: Deploy using the commit SHA image tag instead of `latest`.
 - **Add a WAF**: Put a WAF in front of the application for increased security.
-- **Set up monitoring**: Set up monitoring (e.g., Datadog) to catch and alert on errors and unhealthy targets.
+- **Set up Monitoring**: Set up monitoring (e.g., Datadog) to catch and alert on errors and unhealthy targets.
 
 ## AI Usage
 ### Prompts Ran

@@ -13,7 +13,6 @@ module "vpc" {
   enable_nat_gateway = false
 }
 
-# The only AWS services Fargate tasks need without internet egress: image pulls (ECR + S3 layers) and logs
 module "vpc_endpoints" {
   source  = "terraform-aws-modules/vpc/aws//modules/vpc-endpoints"
   version = "~> 6.9"
